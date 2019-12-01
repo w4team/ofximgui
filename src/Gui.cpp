@@ -40,8 +40,10 @@ namespace ofxImGui
 		io.MouseDrawCursor = false;
 
 		if (engine)
+		{
 		    delete engine;
-
+		    engine = nullptr;
+		}
 #if defined(TARGET_OPENGLES)
 		engine = new EngineOpenGLES();
 #elif defined (OF_TARGET_API_VULKAN) 
