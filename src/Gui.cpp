@@ -36,13 +36,16 @@ namespace ofxImGui
 		io.DisplaySize = ImVec2((float)ofGetWidth(), (float)ofGetHeight());
 		io.MouseDrawCursor = false;
 
+		if (engine)
+		    delete engine;
+
 #if defined(TARGET_OPENGLES)
 		engine = new EngineOpenGLES();
 #elif defined (OF_TARGET_API_VULKAN) 
 		engine = new EngineVk();
 #elif FORCE_APPGLUT
 		engine = new EngineGLUT();
-#else 
+#else
 		engine = new EngineGLFW();
 #endif
 
