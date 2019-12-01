@@ -452,8 +452,9 @@ bool ofxImGui::AddParameter(ofParameter<void>& parameter)
 //--------------------------------------------------------------
 bool ofxImGui::AddRadio(ofParameter<int>& parameter, std::vector<std::string> labels, int columns)
 {
-	auto uniqueName = GetUniqueName(parameter);
-	ImGui::Text(uniqueName);
+	//auto uniqueName = GetUniqueName(parameter);
+	//ImGui::Text(uniqueName);
+	ImGui::Text("%s", parameter.getName().c_str());
 	auto result = false;
 	auto tmpRef = parameter.get();
 	ImGui::PushID(uniqueName);
