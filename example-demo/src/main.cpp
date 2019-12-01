@@ -5,10 +5,10 @@
 #endif
 
 //#define FORCE_PROGRAMMMABLE 1
-//#define FORCE_APPGLFW 1
+#define FORCE_APPGLFW 1
 //#define FORCE_APPGLFW_PROGRAMMMABLE 1
 //#define FORCE_NOAPP 1
-#define FORCE_APPGLUT 1
+//#define FORCE_APPGLUT 1
 
 #ifdef FORCE_PROGRAMMMABLE
 #include "ofGLProgrammableRenderer.h"
@@ -35,7 +35,7 @@ int main()
 {
     ofSetLogLevel(OF_LOG_VERBOSE);
 #if defined(TARGET_OPENGLES)
-    #if (OF_VERSION_MINOR == 9)
+    #if (OF_VERSION_MINOR >= 9)
         ofGLESWindowSettings settings;
         settings.setSize(1280, 720);
         settings.setGLESVersion(2);
