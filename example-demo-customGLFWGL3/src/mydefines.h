@@ -1,0 +1,29 @@
+#ifndef MY_DEFINES_H
+#define MY_DEFINES_H
+
+//#define NO_IMGUIADDONS
+
+//#define YES_IMGUIADDONS_ALL
+#define YES_IMGUIMINIGAMES
+//#define NO_IMGUIMINIGAMES_MINE
+//#define NO_IMGUIMINIGAMES_SUDOKU
+//#define NO_IMGUIMINIGAMES_FIFTEEN
+#define YES_IMGUISQLITE3
+//#define NO_IMGUISQLITE3
+//#define YES_IMGUIADDONS_ALL
+//#define NO_IMGUIPDFVIEWER
+
+#define YES_IMGUISOLOUD_ALL
+#define YES_IMGUISOLOUD_MODPLUG
+
+#define NO_IMGUICODEEDITOR         // not work removed
+#define NO_IMGUIIMAGEEDITOR        // not work
+//#define NO_IMGUIDOCK               // not work
+
+//#define NO_IMGUIDATECHOOSER
+//#define NO_IMGUITOOLBAR
+
+//#define NO_IMGUISTYLESERIALIZER
+//#define YES_IMGUISTRINGIFIER
+
+#endif // MY_DEFINES_H
