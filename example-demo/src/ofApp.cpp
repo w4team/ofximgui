@@ -61,7 +61,6 @@ void ofApp::setup()
 void ofApp::update() {
 }
 
-bool doThemeColorsWindow = false;
 //--------------------------------------------------------------
 void ofApp::draw() {
     
@@ -92,6 +91,19 @@ void ofApp::draw() {
             
         }
         ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+
+        if (ImGui::Button("CUSTOM THEME"))
+        {
+            gui.setTheme(new MyTheme());
+
+        }ImGui::SameLine();
+
+        if (ImGui::Button("DEFAULT THEME"))
+        {
+            gui.setTheme(new ofxImGui::DefaultTheme());
+
+        }
+
     }
     // 2. Show another window, this time using an explicit ImGui::Begin and ImGui::End
     if (show_another_window) {
@@ -138,10 +150,6 @@ void ofApp::draw() {
     ImGui::Image((ImTextureID)(uintptr_t)textureSourceID, ImVec2(200, 200));
     ImGui::Image(GetImTextureID(pixelsButtonID), ImVec2(200, 200));
 
-    if(doThemeColorsWindow) {
-        gui.openThemeColorWindow();
-    }
-    
     //required to call this at end
     gui.end();
     

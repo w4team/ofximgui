@@ -35,11 +35,12 @@ namespace ofxImGui
 
 		if (theme_)
 		{
-			setTheme(theme_);
+		    setTheme(theme_);
 		}
 		else
 		{
-			setTheme(new BaseTheme());
+		    DefaultTheme* defaultTheme = new DefaultTheme();
+		    setTheme((BaseTheme*)defaultTheme);
 		}
 
 		ofDisableArbTex();
@@ -114,18 +115,7 @@ namespace ofxImGui
 			theme = nullptr;
 		}
 		theme = theme_;
-		theme->updateColors();
 		theme->setup();
-	}
-
-	//--------------------------------------------------------------
-	void Gui::setDefaultTheme()	{
-		setTheme(new BaseTheme());
-	}
-
-	//--------------------------------------------------------------
-	void Gui::openThemeColorWindow() {
-		theme->themeColorsWindow(true);
 	}
 
 	//--------------------------------------------------------------
