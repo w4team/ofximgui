@@ -4,6 +4,7 @@
 ofxImGui::Settings::Settings()
 	: windowPos(kImGuiMargin, kImGuiMargin)
 	, windowSize(ofVec2f::zero())
+	, lockPosition(false)
 	, windowBlock(false)
 	, mouseOverGui(false)
 	, treeLevel(0)
