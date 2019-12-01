@@ -1,10 +1,9 @@
 #pragma once
 
-//#include "ofGLBaseTypes.h"
+#include "ofGLBaseTypes.h"
 #include "ofParameter.h"
 #include "ofRectangle.h"
 #include "ofTexture.h"
-//#include "ofGLBaseTypes.h"
 #include "ofBaseTypes.h"
 #include "imgui.h"
 
@@ -12,6 +11,8 @@ static const int kImGuiMargin = 10;
 
 namespace ofxImGui
 {
+	bool VectorCombo(const char* label, int* currIndex, std::vector<std::string>& values);
+
 	struct WindowOpen
 	{
 		std::stack<std::vector<std::string>> usedNames;
