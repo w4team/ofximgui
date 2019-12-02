@@ -72,6 +72,11 @@ namespace ImGui {
     IMGUI_API void TextWrapped(std::string const& text);
     IMGUI_API void LabelText(const char* label, std::string const& text);
     IMGUI_API void BulletText(std::string const& text);
+    IMGUI_API void Image(const ofBaseHasTexture& image, const ImVec2& size, const ImVec2& uv0 = ImVec2(0,0), const ImVec2& uv1 = ImVec2(1,1), const ImVec4& tint_col = ImVec4(1,1,1,1), const ImVec4& border_col = ImVec4(0,0,0,0));
+    IMGUI_API bool ImageButton(const ofBaseHasTexture& image, const ImVec2& size, const ImVec2& uv0 = ImVec2(0,0),  const ImVec2& uv1 = ImVec2(1,1), int frame_padding = -1, const ImVec4& bg_col = ImVec4(0,0,0,0), const ImVec4& tint_col = ImVec4(1,1,1,1));    // <0 frame_padding uses default frame padding settings. 0 for no padding
+    IMGUI_API void Image(const ofTexture& texture, const ImVec2& size, const ImVec2& uv0 = ImVec2(0,0), const ImVec2& uv1 = ImVec2(1,1), const ImVec4& tint_col = ImVec4(1,1,1,1), const ImVec4& border_col = ImVec4(0,0,0,0));
+    IMGUI_API bool ImageButton(const ofTexture& texture, const ImVec2& size, const ImVec2& uv0 = ImVec2(0,0),  const ImVec2& uv1 = ImVec2(1,1), int frame_padding = -1, const ImVec4& bg_col = ImVec4(0,0,0,0), const ImVec4& tint_col = ImVec4(1,1,1,1));    // <0 frame_padding uses default frame padding settings. 0 for no padding
+
 }
 
 namespace ofxImGui
@@ -157,18 +162,18 @@ namespace ofxImGui
 #endif
 
 #if OF_VERSION_MINOR >= 10
-	bool AddValues(const std::string& name, std::vector<glm::ivec2>& values, int minValue, int maxValue);
-	bool AddValues(const std::string& name, std::vector<glm::ivec3>& values, int minValue, int maxValue);
-	bool AddValues(const std::string& name, std::vector<glm::ivec4>& values, int minValue, int maxValue);
+	bool AddValues(const std::string& name, std::vector<glm::ivec2>& values, int minValue = 0, int maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<glm::ivec3>& values, int minValue = 0, int maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<glm::ivec4>& values, int minValue = 0, int maxValue = 0);
 
-	bool AddValues(const std::string& name, std::vector<glm::vec2>& values, float minValue, float maxValue);
-	bool AddValues(const std::string& name, std::vector<glm::vec3>& values, float minValue, float maxValue);
-	bool AddValues(const std::string& name, std::vector<glm::vec4>& values, float minValue, float maxValue);
+	bool AddValues(const std::string& name, std::vector<glm::vec2>& values, float minValue = 0, float maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<glm::vec3>& values, float minValue = 0, float maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<glm::vec4>& values, float minValue = 0, float maxValue = 0);
 #endif
 
-	bool AddValues(const std::string& name, std::vector<ofVec2f>& values, float minValue, float maxValue);
-	bool AddValues(const std::string& name, std::vector<ofVec3f>& values, float minValue, float maxValue);
-	bool AddValues(const std::string& name, std::vector<ofVec4f>& values, float minValue, float maxValue);
+	bool AddValues(const std::string& name, std::vector<ofVec2f>& values, float minValue = 0, float maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<ofVec3f>& values, float minValue = 0, float maxValue = 0);
+	bool AddValues(const std::string& name, std::vector<ofVec4f>& values, float minValue = 0, float maxValue = 0);
 
 	template<typename DataType>
 	bool AddValues(const std::string& name, std::vector<DataType>& values, DataType minValue, DataType maxValue);
