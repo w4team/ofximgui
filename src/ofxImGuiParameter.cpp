@@ -1,17 +1,29 @@
+﻿/*
+The78ester
+*/
+
 #include <ofxImGui.h>
 #include "ofxImGuiParameter.h"
-#include "ofXml.h"
 
-#if 1
+#if 0
 #include <ofxXmlSettings.h>
 
 #else
 typedef class ofxXmlSettings2ofXml
 {
 public:
+#if OF_VERSION_MINOR >= 10
+	ofxXmlSettings2ofXml()
+	{
+		m_stack.push_back(m_xml);
+	}
+
+#endif
+
 	bool load(std::string const& p)
 	{
 		bool yes = m_xml.load(p);
+#if OF_VERSION_MINOR < 10
 		if (yes)
 		{
 			m_xml.setToParent();
@@ -20,6 +32,11 @@ public:
 		{
 			m_xml.clear();
 		}
+#else
+		m_stack.clear();
+		m_stack.push_back(m_xml);
+
+#endif
 		return yes;
 	}
 
@@ -30,44 +47,89 @@ public:
 
 	bool tagExists(std::string const& tag)
 	{
+#if OF_VERSION_MINOR < 10
 		return m_xml.exists(tag);
+
+#else
+		return m_stack.back().getChild(tag);
+
+#endif
 	}
 
 	int addTag(std::string const& tag)
 	{
+#if OF_VERSION_MINOR < 10
 		bool yes = m_xml.addChild(tag);
 		if (!yes)
 		{
 			return -1;
 		}
 		return m_xml.getNumChildren(tag) - 1;
+
+#else
+		ofXml xml = m_stack.back().appendChild(tag);
+		if (!xml)
+		{
+			return -1;
+		}
+
+		return 0;
+#endif
 	}
 
 	bool pushTag(const std::string& tag, int which = 0)
 	{
+#if OF_VERSION_MINOR < 10
 		if (!m_xml.exists(tag))
 		{
 			return false;
 		}
 
 		return m_xml.setTo(tag);
+#else
+		ofXml xml = m_stack.back().getChild(tag);
+		if (!xml)
+		{
+			return false;
+		}
+
+		m_stack.push_back(xml);
+		return true;
+#endif
 	}
 
 	int	popTag()
 	{
+#if OF_VERSION_MINOR < 10
 		m_xml.setToParent();
+
+#else
+		m_stack.pop_back();
+
+#endif
 		return 0;
 	}
 
 	template < typename T >
 	T getValue(const std::string& tag, T const& defaultValue)
 	{
+#if OF_VERSION_MINOR < 10
 		if (!m_xml.exists(tag))
 		{
 			return defaultValue;
 		}
 
 		return m_xml.getValue< T >(tag, T());
+#else
+		ofXml xml = m_stack.back().getChild(tag);
+		if (!xml)
+		{
+			return defaultValue;
+		}
+
+		return xml.getValue< T >();
+#endif
+
 	}
 
 	std::string getValue(const std::string& tag, char const* defaultValue)
@@ -78,6 +140,7 @@ public:
 	template< typename T>
 	T getAttribute(const std::string& tag, const std::string& attribute, T const& defaultValue, int n = 0)
 	{
+#if OF_VERSION_MINOR < 10
 		if (!m_xml.exists(tag))
 		{
 			return defaultValue;
@@ -98,6 +161,23 @@ public:
 		}
 
 		return ofFromString<T>(val);
+
+#else
+		ofXml xml = m_stack.back().getChild(tag);
+		if (!xml)
+		{ 
+			return defaultValue;
+		}
+
+		ofXml::Attribute attr = xml.getAttribute(attribute);
+		if (!attr)
+		{
+			return defaultValue;
+		}
+
+		return ofFromString< T >(attr.getValue());
+
+#endif
 	}
 
 	std::string getAttribute(const std::string& tag, const std::string& attribute, char const* defaultValue, int n = 0)
@@ -108,6 +188,7 @@ public:
 	template< typename T >
 	int	setAttribute(const std::string& tag, const std::string& attribute, T const& value, int which = 0)
 	{
+#if OF_VERSION_MINOR < 10
 		if (!m_xml.exists(tag))
 		{
 			return -1;
@@ -128,6 +209,23 @@ public:
 		}
 
 		return 0;
+#else
+		ofXml xml = m_stack.back().getChild(tag);
+		if (!xml)
+		{
+			return -1;
+		}
+
+		ofXml::Attribute attr = xml.setAttribute(attribute, ofToString(value));
+		if (!attr)
+		{
+			return -1;
+		}
+
+		return 0;
+
+#endif
+
 	}
 
 	int setAttribute(const std::string& tag, const std::string& attribute, char const* value, int which = 0)
@@ -138,6 +236,7 @@ public:
 	template < typename T >
 	int setValue(const std::string&  tag, T const& value, int which = 0)
 	{
+#if OF_VERSION_MINOR < 10
 		if (!m_xml.exists(tag))
 		{
 			bool yes = m_xml.addChild(tag);
@@ -148,6 +247,22 @@ public:
 		}
 
 		return m_xml.setValue(tag, ofToString(value));
+#else
+		ofXml xml = m_stack.back().getChild(tag);
+		if (!xml)
+		{
+			xml = m_stack.back().appendChild(tag);
+			if (!xml)
+			{
+				return -1;
+			}
+		}
+
+		xml.set(value);
+		return 0;
+
+#endif
+
 	}
 
 	int setValue(const std::string&  tag, char const* value, int which = 0)
@@ -157,13 +272,22 @@ public:
 
 private:
 	ofXml m_xml;
+#if OF_VERSION_MINOR >= 10
+	std::vector < ofXml > m_stack;
+
+#endif
+
 } ofxXmlSettings;
 
 #endif
 
 namespace
 {
+	typedef std::shared_ptr< ofBaseVideoPlayer > sptr_vid_player;
+	typedef std::shared_ptr< ofBaseSoundPlayer > sptr_snd_player;
 	typedef std::shared_ptr< ofParameter< ofTexture > > sp_param_tex;
+	typedef std::shared_ptr< ofAppBaseWindow > sptr_window;
+
 	struct MyTex  
 	{
 		sp_param_tex	sp_param_texture;
@@ -401,7 +525,7 @@ namespace
 
 	void gf_draw_text_input(ofParameter < std::string >* p_param)
 	{
-		enum { MaxSizeBuf = 256 };
+		enum { MaxSizeBuf = 256 + 128 };
 
 		char buf[MaxSizeBuf];
 		strncpy(buf, p_param->get().c_str(), MaxSizeBuf);
@@ -447,7 +571,129 @@ namespace
 		case GL_R32F:				return "GL_R32F";
 		//=========================================================
 #endif
+		case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:	return "GL_COMPRESSED_RGB_S3TC_DXT1";
+		case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:	return "GL_COMPRESSED_RGBA_S3TC_DXT1";
+		case GL_COMPRESSED_RGBA_S3TC_DXT3_EXT:	return "GL_COMPRESSED_RGBA_S3TC_DXT3";
+		case GL_COMPRESSED_RGBA_S3TC_DXT5_EXT:	return "GL_COMPRESSED_RGBA_S3TC_DXT5";
+
 		default:					return "unknown glInternalFormat";
+		}
+
+
+	}
+
+	void gf_draw_video_player(ofParameter < sptr_vid_player >* p_param)
+	{
+		ofParameter< sptr_vid_player >& param = *p_param;
+		sptr_vid_player sp_player = param.get();
+		if (sp_player == nullptr)
+		{
+			return;
+		}
+
+		ImGui::SetNextTreeNodeOpen(true, ImGuiCond_Appearing);
+		if (ImGui::CollapsingHeader(p_param->getName().c_str()))
+		{
+			if (sp_player->isLoaded())
+			{
+				ofTexture* p_tex = sp_player->getTexturePtr();
+				if (p_tex)
+				{
+					ImGui::TextDisabled("w: %.2f, h: %.2f, fmt: %s", p_tex->getWidth(), p_tex->getHeight(), gf_get_gl_internal_fmt_name(p_tex->getTextureData().glInternalFormat));
+				}
+				else
+				{
+					ofVideoPlayer* p_vid_player = dynamic_cast<ofVideoPlayer*>(sp_player.get());
+					if (p_vid_player)
+					{
+						ofTexture& tex = p_vid_player->getTexture();
+						ImGui::TextDisabled("w: %.2f, h: %.2f, fmt: %s", tex.getWidth(), tex.getHeight(), gf_get_gl_internal_fmt_name(tex.getTextureData().glInternalFormat));
+					}
+				}
+
+				float duration = sp_player->getDuration();
+				float time = sp_player->getPosition() * duration;
+				if (ImGui::SliderFloat("time", &time, 0.f, duration))
+				{
+					sp_player->setPosition(time / duration);
+				}
+
+				if (ImGui::Button("play"))
+				{
+					sp_player->play();
+				}
+
+				ImGui::SameLine();
+				if (ImGui::Button("stop"))
+				{
+					sp_player->stop();
+				}
+
+				ImGui::SameLine();
+				if (ImGui::Button("pause/resume"))
+				{
+					sp_player->setPaused(!sp_player->isPaused());
+				}
+
+				bool yes = sp_player->getLoopState() == OF_LOOP_NORMAL ? true : false;
+				ImGui::Checkbox("is loop", &yes);
+				yes = sp_player->isPlaying();
+				ImGui::SameLine();
+				ImGui::Checkbox("is playing", &yes);
+				yes = sp_player->isPaused();
+				ImGui::SameLine();
+				ImGui::Checkbox("is paused", &yes);
+			}
+		}
+	}
+
+	void gf_draw_sound_player(ofParameter < sptr_snd_player >* p_param)
+	{
+		ofParameter< sptr_snd_player >& param = *p_param;
+		sptr_snd_player sp_player = param.get();
+		if (sp_player == nullptr)
+		{
+			return;
+		}
+
+		ImGui::SetNextTreeNodeOpen(true, ImGuiCond_Appearing);
+		if (ImGui::CollapsingHeader(p_param->getName().c_str()))
+		{
+			if (sp_player->isLoaded())
+			{
+				float pos = sp_player->getPosition();
+				if (ImGui::SliderFloat("position", &pos, 0.f, 1.f))
+				{
+					sp_player->setPosition(pos);
+				}
+
+				if (ImGui::Button("play"))
+				{
+					sp_player->play();
+				}
+
+				ImGui::SameLine();
+				if (ImGui::Button("stop"))
+				{
+					sp_player->stop();
+				}
+
+				//ImGui::SameLine();
+				//if (ImGui::Button("pause/resume"))
+				//{
+				//	if (sp_player->isPlaying())
+				//	{
+				//		sp_player->setPaused(true);
+				//	}
+				//	else
+				//	{
+				//		sp_player->setPaused(false);
+				//	}
+				//}
+
+				bool yes = sp_player->isPlaying();
+				ImGui::Checkbox("is playing", &yes);
+			}
 		}
 	}
 
@@ -488,7 +734,6 @@ namespace
 
 				if (my_tex.is_show_detail)
 				{
-					ImGui::SameLine();
 					ImGui::TextDisabled("w: %.2f, h: %.2f, fmt: %s", tex.getWidth(), tex.getHeight(), gf_get_gl_internal_fmt_name(tex.getTextureData().glInternalFormat));
 				}
 			}
@@ -932,9 +1177,9 @@ void ofxImGuiParameter::mf_exit()
 	m_is_setup = false;
 }
 
-ofxImGuiParameter::BindedID ofxImGuiParameter::bind(ofAbstractParameter const& param)
+ofxImGuiParameter::BindedID ofxImGuiParameter::bind(ofAbstractParameter const& param, Style style)
 {
-	return mf_bind(param, m_parameters);
+	return mf_bind(param, m_parameters, style);
 }
 
 void ofxImGuiParameter::unbind(BindedID id)
@@ -1041,11 +1286,13 @@ bool ofxImGuiParameter::save(std::string const& filepath)
 
 	ofxXmlSettings xml_settings;
 	bool yes = xml_settings.load(xml_filepath);
+#if OF_VERSION_MINOR < 10
 	if (!yes)
 	{
 		xml_settings.addTag("ofxImGuiParameter");
 		xml_settings.popTag();
 	}
+#endif
 
 	if (gf_force_push_tag(xml_settings, "ofxImGuiParameter"))
 	{
@@ -1072,7 +1319,13 @@ bool ofxImGuiParameter::save(std::string const& filepath)
 	}
 
 	ofLogNotice("ofxImGuiParameter", "Save %s to %s", m_title.c_str(), xml_filepath.c_str());
-	return xml_settings.save(xml_filepath);
+	yes = xml_settings.save(xml_filepath);
+	if (yes)
+	{
+		ofNotifyEvent(m_on_save_event, xml_filepath, this);
+	}
+
+	return yes;
 }
 
 bool ofxImGuiParameter::load(std::string const& filepath)
@@ -1127,6 +1380,7 @@ bool ofxImGuiParameter::load(std::string const& filepath)
 	xml_settings.popTag();
 
 	ofLogNotice("ofxImGuiParameter", "Load %s from %s", m_title.c_str(), xml_filepath.c_str());
+	ofNotifyEvent(m_on_load_event, xml_filepath, this);
 	return true;
 }
 
@@ -1234,7 +1488,7 @@ void ofxImGuiParameter::mf_draw_dialog()
 			}
 		}
 	}
-	ImGui::End();
+	ImGui::End();	
 }
 
 bool gf_is_bad_char(char c)
@@ -1262,21 +1516,6 @@ bool gf_is_bad_char(char c)
 void gf_remove_any_bad_char(std::string& str)
 {
 	std::replace_if(str.begin(), str.end(), std::bind(&gf_is_bad_char, std::placeholders::_1), '_');
-	//std::replace(str.begin(), str.end(), ' ', '_');
-	//std::replace(str.begin(), str.end(), '(', '_');
-	//std::replace(str.begin(), str.end(), ')', '_');
-	//std::replace(str.begin(), str.end(), ':', '_');
-	//std::replace(str.begin(), str.end(), '<', '_');
-	//std::replace(str.begin(), str.end(), '>', '_');
-	//std::replace(str.begin(), str.end(), '[', '_');
-	//std::replace(str.begin(), str.end(), ']', '_');
-	//std::replace(str.begin(), str.end(), '{', '_');
-	//std::replace(str.begin(), str.end(), '}', '_');
-	//std::replace(str.begin(), str.end(), '-', '_');
-	//std::replace(str.begin(), str.end(), '\\', '_');
-	//std::replace(str.begin(), str.end(), '/', '_');
-	//std::replace(str.begin(), str.end(), '!', '_');
-	//std::replace(str.begin(), str.end(), '?', '_');
 }
 
 void gf_save_xml(ofxXmlSettings& xml_settings, std::vector< ParamInfo* >& container, gf_draw_func i_func, gf_draw_func f_func)
@@ -1301,7 +1540,11 @@ void gf_save_xml(ofxXmlSettings& xml_settings, std::vector< ParamInfo* >& contai
 			{
 				xml_settings.setValue(tag_name, p_info->sp_param->cast<bool>().get() ? "true" : "false");
 			}
-			else if (p_info->func == f_func)
+			else if (	
+						p_info->func == (gf_draw_func)&gf_draw_float_slider_default || 
+						p_info->func == (gf_draw_func)&gf_draw_float_drag_default || 
+						p_info->func == (gf_draw_func)&gf_draw_float_input_default
+					)
 			{
 				xml_settings.setValue(tag_name, (double)p_info->sp_param->cast<float>().get());
 			}
@@ -1313,7 +1556,11 @@ void gf_save_xml(ofxXmlSettings& xml_settings, std::vector< ParamInfo* >& contai
 			{
 				gf_save_xml_value_type <int, int>(xml_settings, p_info, tag_name);
 			}
-			else if (p_info->func == i_func)
+			else if (	
+						p_info->func == (gf_draw_func)&gf_draw_int_slider_default || 
+						p_info->func == (gf_draw_func)&gf_draw_int_drag_default || 
+						p_info->func == (gf_draw_func)&gf_draw_int_input_default
+					)
 			{
 				xml_settings.setValue(tag_name, p_info->sp_param->cast<int>().get());
 			}
@@ -1457,13 +1704,21 @@ void gf_load_xml(ofxXmlSettings& xml_settings, std::vector< ParamInfo* >& contai
 				std::string value = xml_settings.getValue(tag_name, param_b.get() ? "true" : "false");
 				param_b.set(value == "true");
 			}
-			else if (p_info->func == f_func)
+			else if (	
+						p_info->func == (gf_draw_func)&gf_draw_float_slider_default || 
+						p_info->func == (gf_draw_func)&gf_draw_float_drag_default || 
+						p_info->func == (gf_draw_func)&gf_draw_float_input_default
+					)
 			{
 				ofParameter<float>& param_f = p_info->sp_param->cast<float>();
 				double value = xml_settings.getValue(tag_name, (double)param_f.get());
 				param_f.set(static_cast<float>(value));
 			}
-			else if (p_info->func == i_func)
+			else if (	
+						p_info->func == (gf_draw_func)&gf_draw_int_slider_default || 
+						p_info->func == (gf_draw_func)&gf_draw_int_drag_default || 
+						p_info->func == (gf_draw_func)&gf_draw_int_input_default
+					)
 			{
 				ofParameter<int>& param_i = p_info->sp_param->cast<int>();
 				int value = xml_settings.getValue(tag_name, param_i.get());
@@ -1660,7 +1915,7 @@ void gf_load_xml(ofxXmlSettings& xml_settings, std::vector< ParamInfo* >& contai
 	}
 }
 
-ofxImGuiParameter::BindedID ofxImGuiParameter::mf_bind(ofAbstractParameter const& param, std::vector< ParamInfo* >& contanier)
+ofxImGuiParameter::BindedID ofxImGuiParameter::mf_bind(ofAbstractParameter const& param, std::vector< ParamInfo* >& contanier, Style style)
 {
 	ParamInfo* p_info = new ParamInfo();
 	shared_ptr<ofAbstractParameter> sp_param = param.newReference();
@@ -1671,7 +1926,7 @@ ofxImGuiParameter::BindedID ofxImGuiParameter::mf_bind(ofAbstractParameter const
 		ofParameterGroup const& group = (ofParameterGroup const&)param;
 		for (size_t i = 0; i < group.size(); ++i)
 		{
-			mf_bind(group[i], p_info->children);
+			mf_bind(group[i], p_info->children, style);
 		}
 	}
 	else if (type_name == typeid(ofParameter<bool>).name())
@@ -1680,11 +1935,48 @@ ofxImGuiParameter::BindedID ofxImGuiParameter::mf_bind(ofAbstractParameter const
 	}
 	else if (type_name == typeid(ofParameter<int>).name())
 	{
-		p_info->func = m_default_draw_i_func;
+		switch (style)
+		{
+		default:
+		case StyleNone:
+			p_info->func = m_default_draw_i_func;
+			break;
+
+		case StyleSlider:
+			p_info->func = (gf_draw_func)&gf_draw_int_slider_default;
+			break;
+
+		case StyleDrag:
+			p_info->func = (gf_draw_func)&gf_draw_int_drag_default;
+			break;
+
+		case StyleInputField:
+			p_info->func = (gf_draw_func)&gf_draw_int_input_default;
+			break;
+		}
+
 	}
 	else if (type_name == typeid(ofParameter<float>).name())
 	{
-		p_info->func = m_default_draw_f_func;
+		switch (style)
+		{
+		default:
+		case StyleNone:
+			p_info->func = m_default_draw_f_func;
+			break;
+
+		case StyleSlider:
+			p_info->func = (gf_draw_func)&gf_draw_float_slider_default;
+			break;
+
+		case StyleDrag:
+			p_info->func = (gf_draw_func)&gf_draw_float_drag_default;
+			break;
+
+		case StyleInputField:
+			p_info->func = (gf_draw_func)&gf_draw_float_input_default;
+			break;
+		}
 	}
 	else if (type_name == typeid(ofParameter<EnumType>).name())
 	{
@@ -1743,6 +2035,14 @@ ofxImGuiParameter::BindedID ofxImGuiParameter::mf_bind(ofAbstractParameter const
 	else if (type_name == typeid(ofParameter< std::string >).name())
 	{
 		p_info->func = (gf_draw_func)&gf_draw_text_input;
+	}
+	else if (type_name == typeid(ofParameter < sptr_vid_player >).name())
+	{
+		p_info->func = (gf_draw_func)&gf_draw_video_player;
+	}
+	else if (type_name == typeid(ofParameter< sptr_snd_player >).name())
+	{
+		p_info->func = (gf_draw_func)&gf_draw_sound_player;
 	}
 	else if (type_name == typeid(ofParameter< ofTexture >).name())
 	{

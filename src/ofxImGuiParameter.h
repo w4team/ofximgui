@@ -1,9 +1,11 @@
+﻿/*
+The78ester
+*/
 
-#ifndef INCLUDE_OF_ADDONS_OFXIMGUIPARAMETER_H
-#define INCLUDE_OF_ADDONS_OFXIMGUIPARAMETER_H
+#ifndef INCLUDE_OF_ADDONS_OFXIMGUIPARAMETER_H_
+#define INCLUDE_OF_ADDONS_OFXIMGUIPARAMETER_H_
 
 #include <ofMain.h>
-#include "ofXml.h"
 
 typedef void(*gf_draw_func)(ofAbstractParameter*);
 
@@ -26,6 +28,7 @@ public:
 
 	enum Style
 	{
+		StyleNone,
 		StyleInputField,
 		StyleSlider,
 		StyleDrag,
@@ -90,7 +93,7 @@ public:
 
 	bool is_setup();
 	void exit();
-	BindedID bind(ofAbstractParameter const& param);
+	BindedID bind(ofAbstractParameter const& param, Style style = StyleNone);
 	void unbind(BindedID bid);
 	void draw();
 	bool save(std::string const& filepath = "");
@@ -108,6 +111,9 @@ public:
 
 	ofEvent< void >& get_on_pre_draw_parameter_event();
 	ofEvent< void >& get_on_post_draw_parameter_event();
+	ofEvent< std::string const >& get_on_save_event();
+	ofEvent< std::string const >& get_on_load_event();
+
 private:
 
 	static std::vector< ofxImGuiParameter* >	s_box;
@@ -116,8 +122,10 @@ private:
 
 	static void sf_draw(ParamInfo* p_param_info);
 
-	ofEvent< void >				m_pre_draw_event;
-	ofEvent< void >				m_post_draw_event;
+	ofEvent< void >						m_pre_draw_event;
+	ofEvent< void >						m_post_draw_event;
+	ofEvent< std::string const >		m_on_save_event;
+	ofEvent< std::string const >		m_on_load_event;
 
 	ofMutex						m_mutex;
 	gf_draw_func				m_default_draw_i_func;
@@ -141,7 +149,7 @@ private:
 	void mf_exit();
 	void mf_draw_dialog();
 
-	BindedID mf_bind(ofAbstractParameter const& param, std::vector< ParamInfo* >& contanier);
+	BindedID mf_bind(ofAbstractParameter const& param, std::vector< ParamInfo* >& contanier, Style style);
 	void mf_unbind(std::vector< ParamInfo* >& contanier);
 	void mf_unbind(BindedID bid, std::vector< ParamInfo* >& contanier);
 
@@ -201,6 +209,16 @@ inline ofEvent< void >& ofxImGuiParameter::get_on_pre_draw_parameter_event()
 inline ofEvent< void >& ofxImGuiParameter::get_on_post_draw_parameter_event()
 {
 	return m_post_draw_event;
+}
+
+inline ofEvent< std::string const >& ofxImGuiParameter::get_on_save_event()
+{
+	return m_on_save_event;
+}
+
+inline ofEvent< std::string const >& ofxImGuiParameter::get_on_load_event()
+{
+	return m_on_load_event;
 }
 
 typedef ofxImGuiParameter::ValueType< int >		ofxImGuiInt;
