@@ -1812,6 +1812,16 @@ void ofApp::draw() {
             //ImGui::Text("Num texture bindings per frame: %d",gImGuiNumTextureBindingsPerFrame);
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s","Consider that we're using\njust a single extra texture\nwith all the icons (numbers).");
+	    if (ImGui::Button("CUSTOM THEME"))
+    	    {
+        	gui.setTheme(new MyTheme());
+    	    }ImGui::SameLine();
+
+    	    if (ImGui::Button("DEFAULT THEME"))
+    	    {
+        	gui.setTheme(new ofxImGui::DefaultTheme());
+
+    	    }
         }
         ImGui::End();
     }
@@ -1955,9 +1965,10 @@ void ofApp::keyPressed(int key) {
     } else if (key == 'r'){
             ImGui::StyleColorsClassic();
     } else if (key == 't'){
-            gui.setTheme(new ThemeTest());
+            gui.setTheme(new MyTheme());
     } else if (key == 'z'){
-            gui.setDefaultTheme();
+            //gui.setDefaultTheme();
+	    gui.setTheme(new ofxImGui::DefaultTheme());
     }
 
 }
